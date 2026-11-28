@@ -50,6 +50,17 @@ export const MASS = BLOCKS.map((b) => b.mass);
 export const SOLID = BLOCKS.map((b) => b.solid);
 export const LOOSE = BLOCKS.map((b) => b.loose);
 
+/** The colour a block throws when it breaks, for the debris burst. */
+export function debrisColor(blockId) {
+  if (blockId === DRIFT) return '#cdbf9d';
+  if (blockId === ANCHOR) return '#5a6080';
+  if (blockId === ORE) return '#ffca6a';
+  if (blockId === SOD) return '#6f8f56';
+  if (blockId === SOIL) return '#7a5638';
+  if (blockId === PLINTH || blockId === BEACON) return '#ffd47a';
+  return '#8a8794';
+}
+
 /** The player's own block bag: what each slot holds, in hotbar order. */
 export const HOTBAR = [STONE, ANCHOR, DRIFT];
 

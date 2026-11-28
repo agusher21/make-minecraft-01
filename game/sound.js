@@ -9,6 +9,7 @@ export function createSound() {
   let creakOsc = null;
   let creakGain = null;
   let creakFilter = null;
+  let stepCount = 0;
   let enabled = true;
 
   function ensure() {
@@ -100,6 +101,13 @@ export function createSound() {
     land() {
       if (!enabled) return;
       tone(90, 50, 0.12, 'sine', 0.14);
+    },
+    /** A soft scuff on each stride, so walking has a rhythm you can hear. */
+    step() {
+      if (!enabled) return;
+      stepCount += 1;
+      hiss(0.05, 0.045, 1050 + (stepCount % 3) * 90);
+      tone(120, 90, 0.05, 'sine', 0.03);
     },
     chime() {
       if (!enabled) return;

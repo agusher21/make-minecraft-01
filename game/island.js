@@ -56,6 +56,12 @@ export class Balance {
     return this.amount > BALANCE.capsize;
   }
 
+  /** How close the island is to going over, 0 (settled) to 1 (capsize), for sound. */
+  get severity() {
+    const floor = 0.12;
+    return clamp((this.amount - floor) / (BALANCE.capsize - floor), 0, 1);
+  }
+
   reset() {
     this.torqueX = 0;
     this.torqueZ = 0;
@@ -73,6 +79,7 @@ export class Balance {
   update(dt, playerX, playerZ) {
     const goal = this.target(playerX, playerZ);
     if (this.capsizing > 0) {
+    // Nothing the player does now can pull it back: the roll runs away.
       // Past the point of no return: the lean runs away to a full roll.
       this.capsizing += dt;
       const t = clamp(this.capsizing / 1.5, 0, 1);

@@ -7,6 +7,8 @@ import { GRID, PLAYER } from './config.js';
 import { SOLID } from './blocks.js';
 
 const HALF = PLAYER.width / 2;
+/** Grace after walking off a lip in which a jump still counts. */
+const COYOTE = 0.12;
 
 export class Player {
   constructor(world) {
@@ -20,6 +22,7 @@ export class Player {
     this.yaw = 0;
     this.pitch = 0;
     this.onGround = false;
+    this.coyote = 0;
     this.walked = 0;
     this.falling = false;
     this.frozen = false;
@@ -83,9 +86,14 @@ export class Player {
     this.vx += (wishX * speed - this.vx) * Math.min(1, dt * accel);
     this.vz += (wishZ * speed - this.vz) * Math.min(1, dt * accel);
 
-    if (jump && this.onGround) {
+    // A short coyote window keeps a jump from being swallowed at the lip of the
+    // bridge, which matters when the lip is a one-block plank over the void.
+    if (this.onGround) this.coyote = COYOTE;
+    else this.coyote = Math.max(0, this.coyote - dt);
+    if (jump && (this.onGround || this.coyote > 0)) {
       this.vy = PLAYER.jump;
       this.onGround = false;
+      this.coyote = 0;
       result.jumped = true;
     }
     this.vy -= PLAYER.gravity * dt;

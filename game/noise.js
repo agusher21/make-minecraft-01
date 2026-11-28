@@ -36,9 +36,17 @@ export function value2(x, y, seed = 0) {
   return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
 }
 
-/** Three octaves of value noise: rolling ground, not a checkerboard. */
+/**
+ * Three octaves of value noise: rolling ground, not a checkerboard. Each seed
+ * also shifts the lattice, so two seeds are two islands and not one island with
+ * its hills nudged.
+ */
 export function fbm2(x, y, seed = 0) {
-  return value2(x, y, seed) * 0.6 + value2(x * 2.1, y * 2.1, seed + 17) * 0.28 + value2(x * 4.3, y * 4.3, seed + 41) * 0.12;
+  const ox = (seed % 97) * 0.137;
+  const oy = (seed % 89) * 0.173;
+  const px = x + ox;
+  const py = y + oy;
+  return value2(px, py, seed) * 0.6 + value2(px * 2.1, py * 2.1, seed + 17) * 0.28 + value2(px * 4.3, py * 4.3, seed + 41) * 0.12;
 }
 
 /** A small ordered pick helper, used for scatter decisions. */

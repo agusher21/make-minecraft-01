@@ -81,8 +81,12 @@ export function createHud() {
     },
     setLean(leanX, amount) {
       const angle = Math.max(-1, Math.min(1, leanX / BALANCE.capsize)) * 78;
+      const degrees = Math.round(leanX * 180 / Math.PI);
+      // The number alone means nothing to a new player, so the dial says what it
+      // means: steady, careful, or tipping past the red line.
+      const word = amount > BALANCE.redLine ? 'TIPPING' : amount > BALANCE.redLine * 0.6 ? 'CAREFUL' : 'STEADY';
       el.needle.style.transform = `rotate(${angle}deg)`;
-      el.leanRead.textContent = `${(leanX * 180 / Math.PI).toFixed(0)}°`;
+      el.leanRead.textContent = `${degrees}° · ${word}`;
       el.lean.classList.toggle('warn', amount > BALANCE.redLine * 0.6);
       el.lean.classList.toggle('danger', amount > BALANCE.redLine);
     },

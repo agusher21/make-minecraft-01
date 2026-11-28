@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three.min.js';
 import { BALANCE, GOAL, GRID, PLATFORMS, PLAYER, STEP } from './config.js';
 import { createRandom } from './noise.js';
-import { ANCHOR, BLOCKS, DRIFT, getAtlas, HOTBAR, STONE } from './blocks.js';
+import { ANCHOR, BLOCKS, debrisColor, DRIFT, getAtlas, HOTBAR, STONE } from './blocks.js';
 import { buildPlatformGrid, generateIsland, raycast } from './world.js';
 import { createRender } from './render.js';
 import { Balance } from './island.js';
@@ -40,6 +40,7 @@ let capTimer = 0;
 let mineCooldown = 0;
 let placeCooldown = 0;
 let lastStones = -1;
+let stepDistance = 0;
 let currentHint = '';
 let hintClock = 0;
 let fpsAvg = 60;
@@ -59,7 +60,7 @@ function buildRun(seed) {
   const balance = new Balance(world);
   const player = new Player(world);
   player.spawn(4.5, 3.5, Math.atan2(4.5, 3.5));
-  balance.onSlide = (x, y, z) => render.burst(x, y, z, '#b9ab88', 4);
+  balance.onSlide = (x, y, z) => render.burst(x, y, z, debrisColor(DRIFT), 4);
   balance.onCapsize = () => {
     if (mode === 'play') enterCapsize();
   };
@@ -221,7 +222,7 @@ function mine(hit) {
   balance.adjust(hit.x, hit.y, hit.z, id, 0);
   const gained = id === 6 ? 2 : 1;
   run.inventory[def.drop] = (run.inventory[def.drop] ?? 0) + gained;
-  render.burst(hit.x, hit.y, hit.z, id === 6 ? '#ffca6a' : '#8a8794', 8);
+  render.burst(hit.x, hit.y, hit.z, debrisColor(id), 8);
   sound.mine();
   if (id === 6) hud.toast('Glimmer seam — +2 stone', 1.6);
   mineCooldown = 0.16;
@@ -341,6 +342,12 @@ function simulate(dt) {
   const move = player.update(dt, wishX, wishZ, keys.has('Space'));
   if (move.jumped) sound.jump();
   if (move.landed && wasAir) sound.land();
+  // Footfalls every stride and a half, only while actually on the deck.
+  stepDistance += Math.hypot(player.vx, player.vz) * dt;
+  if (player.onGround && stepDistance > 1.5) {
+    stepDistance = 0;
+    sound.step();
+  }
 
   mineCooldown -= dt;
   placeCooldown -= dt;
@@ -354,7 +361,7 @@ function simulate(dt) {
   updateHint();
 
   hud.setDepth(player.y);
-  sound.setCreak(Math.max(0, (balance.amount - 0.12) / (BALANCE.capsize - 0.12)));
+  sound.setCreak(balance.severity);
 
   if (player.y < -8) {
     fail('INTO THE DARK', 'You stepped off the island and fell until the sky ran out.');
