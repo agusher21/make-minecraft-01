@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TILTSTONE</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" aria-label="TILTSTONE: a floating voxel island balanced on its peak"></canvas>
+
+  <div id="hud" hidden>
+    <div id="stones">
+      <span class="label">SUNSTONES</span>
+      <div class="pips" id="stonePips"></div>
+      <span class="count" id="stoneCount">0/12</span>
+    </div>
+
+    <div id="lean">
+      <div class="leanTitle">LEAN</div>
+      <div class="leanDial">
+        <div class="redline left"></div>
+        <div class="redline right"></div>
+        <div class="ticks"></div>
+        <div class="needle" id="leanNeedle"></div>
+        <div class="hub"></div>
+      </div>
+      <div class="leanRead" id="leanRead">0&deg;</div>
+    </div>
+
+    <div id="cross"><i></i><i></i></div>
+
+    <div id="hint" class="fade">Mine stone for blocks &middot; reach the sunstone isles</div>
+    <div id="toast"></div>
+
+    <div id="hotbar"></div>
+    <div id="statbar">
+      <span id="depth">Y 0</span>
+      <span id="fps"></span>
+      <span id="mute" title="M mutes sound">SOUND ON</span>
+    </div>
+  </div>
+
+  <div id="title" class="screen">
+    <div class="vignette"></div>
+    <div class="titleCard">
+      <h1>TILT<span>STONE</span></h1>
+      <p class="tag">A floating quarry that tips when you lean on it.</p>
+      <p class="lede">
+        Every block has weight. Mine the underside, bridge to the drifting isles,
+        gather <b>12 sunstones</b> and light the beacon &mdash; but keep the island level,
+        or it rolls over and drops you into the dark.
+      </p>
+      <div class="controls">
+        <div><kbd>W A S D</kbd><span>walk</span></div>
+        <div><kbd>MOUSE</kbd><span>look</span></div>
+        <div><kbd>SPACE</kbd><span>jump</span></div>
+        <div><kbd>LMB</kbd><span>mine</span></div>
+        <div><kbd>RMB</kbd><span>place block</span></div>
+        <div><kbd>1 2 3</kbd><span>pick block</span></div>
+        <div><kbd>E</kbd><span>light beacon</span></div>
+        <div><kbd>R</kbd><span>restart</span></div>
+      </div>
+      <button id="begin" type="button">STEP ONTO THE ISLAND</button>
+      <p class="foot">Mouse is captured while you play. <kbd>ESC</kbd> pauses.</p>
+    </div>
+  </div>
+
+  <div id="pause" class="screen" hidden>
+    <div class="vignette"></div>
+    <div class="overCard">
+      <h2 class="pauseTitle">HELD STEADY</h2>
+      <p class="overReason">The island waits while you are away. Mind the lean.</p>
+      <button id="resume" type="button">KEEP DIGGING</button>
+      <p class="foot">or press <kbd>R</kbd> for a fresh island</p>
+    </div>
+  </div>
+
+  <div id="over" class="screen" hidden>
+    <div class="vignette"></div>
+    <div class="overCard">
+      <h2 id="overTitle">CAPSIZED</h2>
+      <p id="overReason">The island rolled past its red line.</p>
+      <div class="overStats" id="overStats"></div>
+      <button id="again" type="button">TAKE ANOTHER GO</button>
+      <p class="foot">or press <kbd>R</kbd></p>
+    </div>
+  </div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
